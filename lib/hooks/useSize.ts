@@ -124,6 +124,13 @@ export function useSize({
 
     stableValuesRef.current.parentNode = parentNode;
 
+    // Measure once on attach as well, since the initial ResizeObserver
+    // callback is not guaranteed to be delivered.
+    const initialRect = parentNode.getBoundingClientRect();
+    if (initialRect.width !== 0 || initialRect.height !== 0) {
+      onResizeStableRef.current();
+    }
+
     const onResizeStable = onResizeStableRef.current;
 
     // Use ResizeObserver from the same context where parentNode (which we will observe) was defined

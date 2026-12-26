@@ -22,6 +22,34 @@ describe("AutoSizer", () => {
     expect(onResize).not.toHaveBeenCalled();
   });
 
+  it("should measure immediately on mount if the initial ResizeObserver callback is missed", () => {
+    const observe = vi.fn();
+    const ResizeObserverMock = vi.fn(function () {
+      return { observe, disconnect: vi.fn() };
+    });
+    vi.stubGlobal("ResizeObserver", ResizeObserverMock);
+    const getBoundingClientRect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockReturnValue({ height: 100, width: 200 } as DOMRect);
+
+    try {
+      const onResize = vi.fn();
+      const renderProp = vi.fn(() => null);
+
+      renderForTest(<AutoSizer onResize={onResize} renderProp={renderProp} />);
+
+      expect(observe).toHaveBeenCalledTimes(1);
+      expect(onResize).toHaveBeenCalledWith({ height: 100, width: 200 });
+      expect(renderProp).toHaveBeenLastCalledWith({
+        height: 100,
+        width: 200
+      });
+    } finally {
+      getBoundingClientRect.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("should pass actual width and height once mounted", async () => {
     const renderProp = vi.fn(() => null);
     const onResize = vi.fn();
@@ -109,6 +137,9 @@ describe("AutoSizer", () => {
       const { container, rerender, unmount } = renderForTest(
         <AutoSizer box="content-box" onResize={first} renderProp={renderProp} />
       );
+      expect(first).toHaveBeenCalledWith({ height: 100, width: 200 });
+      first.mockClear();
+
       container.style.border = "5px solid";
       container.style.padding = "10px";
 
@@ -122,13 +153,17 @@ describe("AutoSizer", () => {
       expect(ResizeObserverMock).toHaveBeenCalledTimes(1);
 
       act(() => callbacks[0]());
+      act(() => vi.runOnlyPendingTimers());
+      expect(latest).toHaveBeenLastCalledWith({ height: 70, width: 170 });
+
+      act(() => callbacks[0]());
       expect(vi.getTimerCount()).toBe(1);
       rerender(
         <AutoSizer box="border-box" onResize={latest} renderProp={renderProp} />
       );
       expect(ResizeObserverMock).toHaveBeenCalledTimes(1);
       expect(disconnect).not.toHaveBeenCalled();
-      expect(latest).toHaveBeenCalledWith({ height: 100, width: 200 });
+      expect(latest).toHaveBeenLastCalledWith({ height: 100, width: 200 });
       expect(vi.getTimerCount()).toBe(1);
 
       rerender(

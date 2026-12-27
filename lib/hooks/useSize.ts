@@ -124,6 +124,14 @@ export function useSize({
 
     stableValuesRef.current.parentNode = parentNode;
 
+    // Measure once on attach as well, since the initial ResizeObserver
+    // callback is not guaranteed to be delivered.
+    // Check for layout using offset sizes; unlike getBoundingClientRect, they
+    // are not affected by transforms (e.g. a parent that mounts at scale(0)).
+    if (parentNode.offsetWidth !== 0 || parentNode.offsetHeight !== 0) {
+      onResizeStableRef.current();
+    }
+
     const onResizeStable = onResizeStableRef.current;
 
     // Use ResizeObserver from the same context where parentNode (which we will observe) was defined

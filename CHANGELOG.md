@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix the size staying `undefined` when the initial `ResizeObserver` callback is missed; `onResize` is now called synchronously on mount when the parent has a size. - ([Torch4084](https://github.com/Torch4084) - [#109](https://github.com/bvaughn/react-virtualized-auto-sizer/pull/109))
+
 ## 2.0.4
 
 - Fix changes to the `box` prop being ignored after the initial render. The parent is now remeasured as soon as `box` changes. - ([feritcemkahraman](https://github.com/feritcemkahraman) - [#107](https://github.com/bvaughn/react-virtualized-auto-sizer/pull/107))

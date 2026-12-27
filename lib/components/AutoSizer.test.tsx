@@ -28,9 +28,7 @@ describe("AutoSizer", () => {
       return { observe, disconnect: vi.fn() };
     });
     vi.stubGlobal("ResizeObserver", ResizeObserverMock);
-    const getBoundingClientRect = vi
-      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
-      .mockReturnValue({ height: 100, width: 200 } as DOMRect);
+    mockOffsetSize(200, 100);
 
     try {
       const onResize = vi.fn();
@@ -45,7 +43,36 @@ describe("AutoSizer", () => {
         width: 200
       });
     } finally {
+      mockOffsetSize(0, 0);
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("should measure the unscaled size on mount if a transform collapses the parent", () => {
+    const ResizeObserverMock = vi.fn(function () {
+      return { observe: vi.fn(), disconnect: vi.fn() };
+    });
+    vi.stubGlobal("ResizeObserver", ResizeObserverMock);
+    mockOffsetSize(200, 100);
+    const getBoundingClientRect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockReturnValue({ height: 0, width: 0 } as DOMRect);
+
+    try {
+      const onResize = vi.fn();
+
+      renderForTest(
+        <AutoSizer
+          box="device-pixel-content-box"
+          onResize={onResize}
+          renderProp={() => null}
+        />
+      );
+
+      expect(onResize).toHaveBeenCalledWith({ height: 100, width: 200 });
+    } finally {
       getBoundingClientRect.mockRestore();
+      mockOffsetSize(0, 0);
       vi.unstubAllGlobals();
     }
   });

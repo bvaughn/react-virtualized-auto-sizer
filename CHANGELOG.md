@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.5
 
 - Fix the size staying `undefined` when the initial `ResizeObserver` callback is missed; `onResize` is now called synchronously on mount when the parent has a size. - ([Torch4084](https://github.com/Torch4084) - [#109](https://github.com/bvaughn/react-virtualized-auto-sizer/pull/109))
 
